@@ -19,25 +19,29 @@ jobs:
           echo "::notice::Wind acquisition disabled pending source validation"
           echo "No meteorological data downloaded."
   efesto:
-    name: EFESTO - FIRMS private diagnostic
+    name: EFESTO - FIRMS publication
     needs: winds
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-        if: github.event_name == 'workflow_dispatch'
       - name: FIRMS acquisition diagnostic
-        if: github.event_name == 'workflow_dispatch'
         env:
           FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
         run: |
           python3 -m py_compile backend/firms.py
           python3 backend/firms.py
           python3 -c 'import json; d=json.load(open("data/hotspots.geojson")); assert d["type"]=="FeatureCollection"; print("GeoJSON schema check passed")'
-          rm -f data/hotspots.geojson
-      - name: Publication gate
-        run: echo "Publication disabled pending source validation"
+      - name: Publish latest valid dataset
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/hotspots.geojson
+          git diff --cached --quiet || git commit -m 'Update FIRMS thermal anomalies'
+          git push origin HEAD:main
   poseidone:
     name: POSEIDONE - preflight
     needs: winds

@@ -1,4 +1,4 @@
-"""NASA FIRMS Area API client. Not enabled in production."""
+"""NASA FIRMS Area API client."""
 import csv
 import io
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.request import urlopen
 from urllib.parse import quote
 
-SOURCES = ("VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT", "VIIRS_SNPP_NRT")
+SOURCES = ("VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT")
 BBOX = (-6, 30, 37, 48)
 MAX_BYTES = 16 * 1024 * 1024
 REQUIRED = {"latitude", "longitude", "acq_date", "acq_time", "frp", "confidence"}
@@ -55,7 +55,7 @@ def main():
     features.sort(key=lambda f: f["properties"]["observed_at"], reverse=True)
     data = {"type": "FeatureCollection", "features": features,
             "metadata": {"retrieved_at": now.isoformat(), "window_hours": 24, "bbox": BBOX,
-                         "sources": SOURCES, "attribution": "NASA FIRMS / LANCE",
+                         "sources": SOURCES, "attribution": "NASA FIRMS / LANCE / ESDIS",
                          "disclaimer": "Thermal anomalies, not confirmed wildfires; coverage is incomplete."}}
     path = Path("data/hotspots.geojson")
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -43,13 +43,19 @@ jobs:
           git diff --cached --quiet || git commit -m 'Update FIRMS thermal anomalies'
           git push origin HEAD:main
   poseidone:
-    name: POSEIDONE - preflight
+    name: POSEIDONE - GFSwave diagnostic
     needs: winds
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Source gate
+      - uses: actions/checkout@v4
+        with:
+          repository: 19francomenenti73-dev/P.O.S.E.I.D.O.N.E.
+          persist-credentials: false
+      - name: Install GRIB decoder
+        run: python3 -m pip install eccodes
+      - name: Validate NOAA wave acquisition
         run: |
-          echo "::notice::POSEIDONE acquisition and publication disabled pending source validation"
-          echo "Shared winds job: ${{ needs.winds.result }}"
+          python3 -m py_compile backend/waves.py
+          python3 backend/waves.py

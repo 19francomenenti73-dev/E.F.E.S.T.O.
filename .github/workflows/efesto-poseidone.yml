@@ -1,0 +1,42 @@
+name: EFESTO - POSEIDONE
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [efesto-poseidone]
+permissions:
+  contents: read
+concurrency:
+  group: efesto-poseidone
+  cancel-in-progress: false
+jobs:
+  winds:
+    name: Shared winds - preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Acquisition gate
+        run: |
+          echo "::notice::Wind acquisition disabled pending source validation"
+          echo "No meteorological data downloaded."
+  efesto:
+    name: EFESTO - preflight
+    needs: winds
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Source gate
+        run: |
+          echo "::notice::EFESTO acquisition and publication disabled pending source validation"
+          echo "Shared winds job: ${{ needs.winds.result }}"
+  poseidone:
+    name: POSEIDONE - preflight
+    needs: winds
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Source gate
+        run: |
+          echo "::notice::POSEIDONE acquisition and publication disabled pending source validation"
+          echo "Shared winds job: ${{ needs.winds.result }}"

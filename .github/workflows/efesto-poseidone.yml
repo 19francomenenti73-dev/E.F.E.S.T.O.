@@ -43,9 +43,11 @@ jobs:
           git diff --cached --quiet || git commit -m 'Update FIRMS thermal anomalies'
           git push origin HEAD:main
   poseidone:
-    name: POSEIDONE - GFSwave diagnostic
-    needs: winds
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+    name: POSEIDONE - GFSwave publication
+    needs: [winds, efesto]
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -53,9 +55,25 @@ jobs:
         with:
           repository: 19francomenenti73-dev/P.O.S.E.I.D.O.N.E.
           persist-credentials: false
+          path: marine
       - name: Install GRIB decoder
         run: python3 -m pip install eccodes
       - name: Validate NOAA wave acquisition
+        working-directory: marine
         run: |
           python3 -m py_compile backend/waves.py
           python3 backend/waves.py
+      - uses: actions/checkout@v4
+        with:
+          path: publication
+          ref: main
+      - name: Publish marine grid in shared repository
+        run: |
+          mkdir -p publication/data
+          cp marine/data/waves.json publication/data/waves.json
+          cd publication
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/waves.json
+          git diff --cached --quiet || git commit -m 'Update NOAA marine grid'
+          git push origin HEAD:main

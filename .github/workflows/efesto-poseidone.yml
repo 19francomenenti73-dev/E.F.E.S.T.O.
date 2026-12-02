@@ -88,3 +88,33 @@ jobs:
           git add data/waves.json
           git diff --cached --quiet || git commit -m 'Update NOAA marine grid'
           git push origin HEAD:main
+  ocean:
+    name: POSEIDONE - RTOFS daily field
+    needs: poseidone
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: publication
+      - uses: actions/checkout@v4
+        with:
+          repository: 19francomenenti73-dev/P.O.S.E.I.D.O.N.E.
+          path: marine
+          persist-credentials: false
+      - run: python3 -m pip install netCDF4
+      - name: Acquire only new daily field
+        run: |
+          cd publication
+          python3 ../marine/backend/ocean.py
+      - run: |
+          cd publication
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/ocean.json
+          git diff --cached --quiet || git commit -m 'Update RTOFS surface field'
+          git push origin HEAD:main
